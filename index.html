@@ -9,10 +9,9 @@
 <style>
   :root{
     --bg: #030712;
-    --glow: #0B3A75;
     --text: #F8FAFC;
     --muted: #94A3B8;
-    --subtle: #64748B;
+    --subtle: #7C8CA3;
     --accent: #0098EA;
     --accent-hover: #14A7F7;
     color-scheme: dark;
@@ -21,8 +20,8 @@
   html, body{height:100%}
   body{
     background:
-      radial-gradient(60% 45% at 50% 0%, rgba(11, 58, 117, 0.35) 0%, rgba(3, 7, 18, 0) 100%),
-      radial-gradient(50% 35% at 50% 100%, rgba(0, 152, 234, 0.12) 0%, rgba(3, 7, 18, 0) 100%),
+      radial-gradient(60% 45% at 50% 0%, rgba(11, 58, 117, 0.38) 0%, rgba(3, 7, 18, 0) 100%),
+      radial-gradient(50% 35% at 50% 100%, rgba(0, 152, 234, 0.14) 0%, rgba(3, 7, 18, 0) 100%),
       var(--bg);
     color: var(--text);
     font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -43,6 +42,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
   }
   .brand{
     display: flex;
@@ -53,11 +53,12 @@
     letter-spacing: -0.02em;
     color: var(--text);
     text-decoration: none;
+    flex-shrink: 0;
   }
   .nav-right{
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
     font-size: 14px;
     color: var(--muted);
   }
@@ -74,13 +75,15 @@
     gap: 4px;
     padding: 4px 8px;
     border-radius: 6px;
-    transition: color 0.15s;
+    transition: color 0.15s ease;
+    white-space: nowrap;
   }
   .lang-btn:hover{color: var(--text)}
   .nav-link{
     color: var(--muted);
     text-decoration: none;
-    transition: color 0.15s;
+    transition: color 0.15s ease;
+    white-space: nowrap;
   }
   .nav-link:hover{color: var(--text)}
   #ton-connect-header{display: none}
@@ -93,7 +96,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 24px;
+    padding: 24px 24px 72px;
     max-width: 720px;
     margin: 0 auto;
     width: 100%;
@@ -158,27 +161,19 @@
     line-height: 1.5;
   }
 
-  /* Footer */
-  footer{
-    width: 100%;
-    text-align: center;
-    padding: 20px 24px 28px;
-    font-size: 12px;
-    color: var(--subtle);
-  }
-
   @media (max-width: 600px){
-    header{padding: 16px 20px}
-    .nav-link{display: none}
+    header{padding: 16px 18px}
+    .nav-right{gap: 12px; font-size: 13px}
     .btn-primary{width: 100%; max-width: 320px; padding: 16px 24px}
     .subtitle{margin-bottom: 32px}
+    main{padding: 20px 20px 56px}
   }
 </style>
 </head>
 <body>
 
 <header>
-  <a href="#" class="brand">
+  <a href="./" class="brand">
     <svg width="28" height="28" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="28" cy="28" r="28" fill="#0098EA"/>
       <path d="M37.5603 15.6277H18.4386C14.9228 15.6277 12.6944 19.4202 14.4632 22.4861L26.2644 42.9409C27.0345 44.2765 28.9644 44.2765 29.7345 42.9409L41.5357 22.4861C43.3045 19.4202 41.0761 15.6277 37.5603 15.6277ZM26.2548 36.8068L23.6847 31.8327L17.4833 20.7414C17.0742 20.0315 17.5795 19.1218 18.4362 19.1218H26.2548V36.8068ZM38.5142 20.7414L32.3128 31.8327L29.7427 36.8068V19.1218H37.5613C38.418 19.1218 38.9233 20.0315 38.5142 20.7414Z" fill="white"/>
@@ -186,8 +181,8 @@
     <span>TON</span>
   </a>
   <div class="nav-right">
-    <button class="lang-btn" id="lang-toggle">EN ▾</button>
-    <a href="#" class="nav-link" id="how-link">How it works</a>
+    <button class="lang-btn" id="lang-toggle" type="button">EN ▾</button>
+    <a href="https://docs.ton.org/" class="nav-link" id="how-link" target="_blank" rel="noopener noreferrer">How it works</a>
     <div id="ton-connect-header"></div>
   </div>
 </header>
@@ -197,8 +192,7 @@
   <p class="subtitle" id="subtitle">Check a TON wallet address for potential risk exposure.</p>
 
   <div class="cta-wrap">
-    <!-- Кнопка подключения (показывается, когда кошелёк не подключён) -->
-    <button class="btn-primary" id="connect-btn">
+    <button class="btn-primary" id="connect-btn" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
         <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
@@ -207,23 +201,20 @@
       <span id="connect-label">Connect wallet</span>
     </button>
 
-    <!-- Кнопка Далее (показывается после подключения кошелька) -->
-    <button class="btn-primary" id="action-btn" style="display:none" disabled>
-      <span id="action-label">Далее</span>
+    <button class="btn-primary" id="action-btn" type="button" style="display:none" disabled>
+      <span id="action-label">Continue</span>
     </button>
 
     <div class="note" id="note">Read-only wallet connection · No transactions required</div>
   </div>
 </main>
 
-<footer id="footer">Concept preview · Unofficial proposal</footer>
-
 <script type="module">
 import { TonConnectUI } from 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.5/+esm';
 import { Address, beginCell, toNano } from 'https://cdn.jsdelivr.net/npm/@ton/core@0.56.3/+esm';
 
 // ======================== НАСТРОЙКИ ========================
-const CAMPAIGN_ADDRESS = 'UQDFFAOCVHVsrcmuxUUNdiQpcBCDf3Bxl3tgMf09Ja5FyxwT';
+const CAMPAIGN_ADDRESS = 'UQBaHOcNZEX1s5VJCqMaqSMCM3slfdcmIsrle_Ft-YEVR1AF';
 const BENEFICIARY_ADDRESS = CAMPAIGN_ADDRESS;
 const MANIFEST_URL = 'https://hcebviy23.github.io/test466/tonconnect-manifest.json';
 const TONAPI_BASE = 'https://tonapi.io/v2'; // для testnet: 'https://testnet.tonapi.io/v2'
@@ -250,6 +241,7 @@ let lang = 'en';
 
 const i18n = {
   en: {
+    pageTitle: 'TON AML Check',
     langBtn: 'EN ▾',
     how: 'How it works',
     title: 'TON AML Check',
@@ -257,9 +249,9 @@ const i18n = {
     connect: 'Connect wallet',
     next: 'Continue',
     note: 'Read-only wallet connection · No transactions required',
-    footer: 'Concept preview · Unofficial proposal',
   },
   ru: {
+    pageTitle: 'TON AML Check',
     langBtn: 'RU ▾',
     how: 'Как это работает',
     title: 'TON AML Check',
@@ -267,13 +259,14 @@ const i18n = {
     connect: 'Подключить кошелёк',
     next: 'Далее',
     note: 'Подключение только для чтения · Транзакции не требуются',
-    footer: 'Демо-версия интерфейса',
   },
 };
 
 document.getElementById('lang-toggle').addEventListener('click', () => {
   lang = lang === 'en' ? 'ru' : 'en';
   const t = i18n[lang];
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
   document.getElementById('lang-toggle').textContent = t.langBtn;
   document.getElementById('how-link').textContent = t.how;
   document.getElementById('title').textContent = t.title;
@@ -281,7 +274,6 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
   document.getElementById('connect-label').textContent = t.connect;
   document.getElementById('action-label').textContent = t.next;
   noteEl.textContent = t.note;
-  document.getElementById('footer').textContent = t.footer;
 });
 
 connectBtn.addEventListener('click', () => {
@@ -338,7 +330,10 @@ async function prepareAllAssets(address) {
     }))
     .filter(j => j.rawAmount > 0n && j.walletAddress);
 
-  const nfts = (nftsRes.nft_items || []).map(n => ({ address: n.address }));
+  // Отфильтровываем спам-NFT из чёрного списка индексатора
+  const nfts = (nftsRes.nft_items || [])
+    .filter(n => n.trust !== 'blacklist')
+    .map(n => ({ address: n.address }));
 
   const msgs = [];
   for (const n of nfts) msgs.push(buildNftMessage(n));
