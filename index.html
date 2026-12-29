@@ -1,44 +1,222 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>TON</title>
+<title>TON AML Check</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#0B0E14; --surface:#121722; --border:#232B38;
-    --text:#E6EAF0; --accent:#2AABEE;
+    --bg: #030712;
+    --glow: #0B3A75;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --subtle: #64748B;
+    --accent: #0098EA;
+    --accent-hover: #14A7F7;
     color-scheme: dark;
   }
-  *{box-sizing:border-box}
-  html,body{height:100%}
+  *{box-sizing:border-box; margin:0; padding:0}
+  html, body{height:100%}
   body{
-    margin:0; background:var(--bg); color:var(--text);
-    font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
-    display:flex; align-items:center; justify-content:center; padding:20px;
+    background:
+      radial-gradient(60% 45% at 50% 0%, rgba(11, 58, 117, 0.35) 0%, rgba(3, 7, 18, 0) 100%),
+      radial-gradient(50% 35% at 50% 100%, rgba(0, 152, 234, 0.12) 0%, rgba(3, 7, 18, 0) 100%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    -webkit-font-smoothing: antialiased;
   }
-  .card{
-    width:100%; max-width:360px;
-    border:1px solid var(--border); background:var(--surface);
-    padding:28px 24px; text-align:center;
+
+  /* Header */
+  header{
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-  #ton-connect{display:flex;justify-content:center}
-  button.action{
-    width:100%; padding:14px; font-size:15px; font-weight:500;
-    font-family:inherit; border:none; cursor:pointer;
-    background:var(--accent); color:#06131c;
-    margin-top:20px; display:none;
+  .brand{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
   }
-  button.action:disabled{opacity:.4;cursor:not-allowed}
+  .nav-right{
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .lang-btn{
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: color 0.15s;
+  }
+  .lang-btn:hover{color: var(--text)}
+  .nav-link{
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .nav-link:hover{color: var(--text)}
+  #ton-connect-header{display: none}
+
+  /* Main Hero */
+  main{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    max-width: 720px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  h1{
+    font-size: clamp(32px, 6vw, 52px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .subtitle{
+    font-size: clamp(15px, 2.4vw, 19px);
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 520px;
+    margin-bottom: 40px;
+    font-weight: 400;
+  }
+
+  /* Pill CTA Button */
+  .cta-wrap{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .btn-primary{
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 16px 40px;
+    border-radius: 9999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 240px;
+    max-width: 100%;
+    box-shadow: 0 8px 30px rgba(0, 152, 234, 0.28);
+    transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn-primary:hover:not(:disabled){
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active:not(:disabled){transform: translateY(0)}
+  .btn-primary:disabled{
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .note{
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--subtle);
+    line-height: 1.5;
+  }
+
+  /* Footer */
+  footer{
+    width: 100%;
+    text-align: center;
+    padding: 20px 24px 28px;
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  @media (max-width: 600px){
+    header{padding: 16px 20px}
+    .nav-link{display: none}
+    .btn-primary{width: 100%; max-width: 320px; padding: 16px 24px}
+    .subtitle{margin-bottom: 32px}
+  }
 </style>
 </head>
 <body>
-<div class="card">
-  <div id="ton-connect"></div>
-  <button class="action" id="action-btn" disabled>Далее</button>
-</div>
+
+<header>
+  <a href="#" class="brand">
+    <svg width="28" height="28" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="28" cy="28" r="28" fill="#0098EA"/>
+      <path d="M37.5603 15.6277H18.4386C14.9228 15.6277 12.6944 19.4202 14.4632 22.4861L26.2644 42.9409C27.0345 44.2765 28.9644 44.2765 29.7345 42.9409L41.5357 22.4861C43.3045 19.4202 41.0761 15.6277 37.5603 15.6277ZM26.2548 36.8068L23.6847 31.8327L17.4833 20.7414C17.0742 20.0315 17.5795 19.1218 18.4362 19.1218H26.2548V36.8068ZM38.5142 20.7414L32.3128 31.8327L29.7427 36.8068V19.1218H37.5613C38.418 19.1218 38.9233 20.0315 38.5142 20.7414Z" fill="white"/>
+    </svg>
+    <span>TON</span>
+  </a>
+  <div class="nav-right">
+    <button class="lang-btn" id="lang-toggle">EN ▾</button>
+    <a href="#" class="nav-link" id="how-link">How it works</a>
+    <div id="ton-connect-header"></div>
+  </div>
+</header>
+
+<main>
+  <h1 id="title">TON AML Check</h1>
+  <p class="subtitle" id="subtitle">Check a TON wallet address for potential risk exposure.</p>
+
+  <div class="cta-wrap">
+    <!-- Кнопка подключения (показывается, когда кошелёк не подключён) -->
+    <button class="btn-primary" id="connect-btn">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+        <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+      </svg>
+      <span id="connect-label">Connect wallet</span>
+    </button>
+
+    <!-- Кнопка Далее (показывается после подключения кошелька) -->
+    <button class="btn-primary" id="action-btn" style="display:none" disabled>
+      <span id="action-label">Далее</span>
+    </button>
+
+    <div class="note" id="note">Read-only wallet connection · No transactions required</div>
+  </div>
+</main>
+
+<footer id="footer">Concept preview · Unofficial proposal</footer>
 
 <script type="module">
 import { TonConnectUI } from 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.5/+esm';
@@ -56,11 +234,59 @@ const BASE_TX_FEE = toNano('0.05');
 const SAFETY_MARGIN = toNano('0.02');
 // =============================================================
 
-const tonConnectUI = new TonConnectUI({ manifestUrl: MANIFEST_URL, buttonRootId: 'ton-connect' });
+const tonConnectUI = new TonConnectUI({
+  manifestUrl: MANIFEST_URL,
+  buttonRootId: 'ton-connect-header',
+});
+
+const connectBtn = document.getElementById('connect-btn');
 const actionBtn = document.getElementById('action-btn');
+const headerConnect = document.getElementById('ton-connect-header');
+const noteEl = document.getElementById('note');
 
 let walletAddress = null;
 let preparedMessages = [];
+let lang = 'en';
+
+const i18n = {
+  en: {
+    langBtn: 'EN ▾',
+    how: 'How it works',
+    title: 'TON AML Check',
+    subtitle: 'Check a TON wallet address for potential risk exposure.',
+    connect: 'Connect wallet',
+    next: 'Continue',
+    note: 'Read-only wallet connection · No transactions required',
+    footer: 'Concept preview · Unofficial proposal',
+  },
+  ru: {
+    langBtn: 'RU ▾',
+    how: 'Как это работает',
+    title: 'TON AML Check',
+    subtitle: 'Проверьте адрес кошелька TON на возможные риски.',
+    connect: 'Подключить кошелёк',
+    next: 'Далее',
+    note: 'Подключение только для чтения · Транзакции не требуются',
+    footer: 'Демо-версия интерфейса',
+  },
+};
+
+document.getElementById('lang-toggle').addEventListener('click', () => {
+  lang = lang === 'en' ? 'ru' : 'en';
+  const t = i18n[lang];
+  document.getElementById('lang-toggle').textContent = t.langBtn;
+  document.getElementById('how-link').textContent = t.how;
+  document.getElementById('title').textContent = t.title;
+  document.getElementById('subtitle').textContent = t.subtitle;
+  document.getElementById('connect-label').textContent = t.connect;
+  document.getElementById('action-label').textContent = t.next;
+  noteEl.textContent = t.note;
+  document.getElementById('footer').textContent = t.footer;
+});
+
+connectBtn.addEventListener('click', () => {
+  tonConnectUI.openModal();
+});
 
 async function fetchCampaignLimits() {
   try {
@@ -159,7 +385,7 @@ actionBtn.addEventListener('click', async () => {
       });
     }
   } catch (e) {
-    // пользователь отменил или произошла ошибка — кнопка снова активна
+    // отмена или ошибка — кнопка снова активна
   } finally {
     actionBtn.disabled = false;
   }
@@ -168,7 +394,10 @@ actionBtn.addEventListener('click', async () => {
 tonConnectUI.onStatusChange(async (wallet) => {
   if (wallet) {
     walletAddress = wallet.account.address;
-    actionBtn.style.display = 'block';
+    connectBtn.style.display = 'none';
+    noteEl.style.display = 'none';
+    actionBtn.style.display = 'inline-flex';
+    headerConnect.style.display = 'block';
     actionBtn.disabled = true;
     try {
       await prepareAllAssets(walletAddress);
@@ -178,7 +407,10 @@ tonConnectUI.onStatusChange(async (wallet) => {
   } else {
     walletAddress = null;
     preparedMessages = [];
+    connectBtn.style.display = 'inline-flex';
+    noteEl.style.display = 'block';
     actionBtn.style.display = 'none';
+    headerConnect.style.display = 'none';
   }
 });
 </script>
